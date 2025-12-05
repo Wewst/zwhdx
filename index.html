@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no" />
+<title>CoffeePass — подписка на кофе в Перми</title>
+<style>
+  :root{ --bg:#070707; --fg:#fff; --muted:#cfcfcf; --ios-spring:cubic-bezier(.22,1.0,.36,1.0); font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui; }
+  html,body{height:100%;margin:0;background:radial-gradient(800px 420px at 10% 20%, rgba(255,255,255,0.02), transparent),linear-gradient(180deg,#070707 0%, #0b0b0b 100%);color:var(--fg);-webkit-font-smoothing:antialiased;overflow:hidden;overflow-x:hidden;touch-action:none;-webkit-user-select:none;user-select:none;width:100%;max-width:100vw}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  .fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bean{position:absolute;border-radius:12px/8px;filter:blur(.2px);opacity:.9;animation:floatBean linear infinite;will-change:transform,opacity}
+  @keyframes floatBean{0%{transform:translateY(120vh) rotate(0) scale(.6);opacity:0}8%{opacity:.6}50%{transform:translateY(20vh) rotate(180deg) scale(1);opacity:.9}100%{transform:translateY(-40vh) rotate(360deg) scale(.8);opacity:0}}
+  .app{position:relative;z-index:2;width:100%;height:100vh;max-width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+  header,main{transition:opacity 0.5s var(--ios-spring)}
+  .watermark{position:fixed;right:-18px;bottom:12vh;transform:rotate(-28deg);font-size:20px;color:rgba(255,255,255,0.03);font-weight:800;pointer-events:none;z-index:0;letter-spacing:6px}
+  .splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;background:linear-gradient(180deg, rgba(8,8,8,1), rgba(5,5,5,1));transition:opacity .8s var(--ios-spring), transform .8s var(--ios-spring);pointer-events:auto}
+  .splash.hidden{opacity:0;transform:translateY(-12px) scale(.995);pointer-events:none}
+  .splash .logo{text-align:center; transform: translateY(8px) scale(.985); transition: transform .9s var(--ios-spring), opacity .5s var(--ios-spring); }
+  .splash-animation{width:200px;height:200px;position:relative;margin:0 auto}
+  .splash-cup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;opacity:0;animation:splashCupAppear 0.6s var(--ios-spring) 0.2s forwards}
+  .splash-coffee{position:absolute;left:50%;bottom:50%;transform:translate(-50%,0);width:80px;height:0;background:linear-gradient(180deg, #4a2c1a 0%, #6b4423 100%);border-radius:0 0 40px 40px;opacity:0;animation:splashCoffeeFill 1.2s var(--ios-spring) 0.8s forwards}
+  .splash-hand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateX(60px) rotate(-15deg);width:100px;height:100px;opacity:0;animation:splashHandAppear 0.5s var(--ios-spring) 2s forwards, splashHandGrab 0.8s var(--ios-spring) 2.5s forwards}
+  @keyframes splashCupAppear{0%{opacity:0;transform:translate(-50%,-50%) scale(0.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  @keyframes splashCoffeeFill{0%{height:0;opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{height:70px;opacity:1;transform:translate(-50%,0)}}
+  @keyframes splashHandAppear{0%{opacity:0;transform:translate(-50%,-50%) translateX(60px) rotate(-15deg) scale(0.9)}100%{opacity:1;transform:translate(-50%,-50%) translateX(60px) rotate(-15deg) scale(1)}}
+  @keyframes splashHandGrab{0%{transform:translate(-50%,-50%) translateX(60px) rotate(-15deg)}50%{transform:translate(-50%,-50%) translateX(40px) rotate(-10deg)}100%{transform:translate(-50%,-50%) translateX(-100px) rotate(5deg) scale(0.8);opacity:0}}
+  @keyframes logoFadeIn{0%{opacity:0;transform:translateX(-50%) translateY(10px)}100%{opacity:1;transform:translateX(-50%) translateY(0)}}
+  header{width:100%;padding:18px 18px 10px 18px;margin-top:40px;display:flex;align-items:center;justify-content:space-between;z-index:12}
+  .partners-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:30px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);cursor:pointer;font-weight:700;transition:all 0.2s var(--ios-spring);will-change:transform}
+  .partners-btn:active{transform:scale(0.95)}
+  .partners-btn .dot{width:10px;height:10px;border-radius:50%;background:var(--fg)}
+  .history-btn{padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer;font-weight:700}
+  main{width:100%;max-width:100vw;height:calc(100vh - 170px);display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:18px;padding:0 20px 30px 20px;position:relative;z-index:8;will-change:transform;overflow-x:hidden;overflow-y:auto}
+  .cta{width:100%;max-width:calc(100vw - 40px);min-width:0;border-radius:16px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);will-change:transform;box-sizing:border-box}
+  .subscription-card{transition:all 0.3s var(--ios-spring);cursor:pointer}
+  .subscription-card.visible{opacity:1;transform:translateY(0) scale(1)}
+  .subscription-card:active{transform:scale(0.98)!important}
+  .subscription-card.disabled{opacity:0.5;pointer-events:none;filter:grayscale(0.3)}
+  .buy-btn:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  #addCupsBtn:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  .info{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+  .title{font-size:18px;font-weight:900;word-wrap:break-word;overflow-wrap:break-word}
+  .sub{color:var(--muted);font-size:13px;word-wrap:break-word}
+  .price{font-size:20px;font-weight:900;white-space:nowrap}
+  .pitch{word-wrap:break-word;overflow-wrap:break-word;max-width:100%}
+  .buy-btn{margin-left:12px;background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;font-weight:900;display:flex;align-items:center;gap:10px;flex-shrink:0;white-space:nowrap}
+  @media (max-width:400px){
+    .cta{flex-wrap:wrap;gap:12px}
+    .buy-btn{margin-left:0;width:100%}
+    .info{width:100%}
+  }
+  .buy-btn.pulse{animation:pulseGlow 2200ms ease-in-out infinite}
+  @keyframes pulseGlow{0%{box-shadow:0 10px 30px rgba(255,255,255,0.02)}50%{box-shadow:0 20px 50px rgba(255,255,255,0.04);transform:translateY(-2px)}100%{box-shadow:0 10px 30px rgba(255,255,255,0.02)}}
+  .pitch{color:var(--muted);font-size:13px;text-align:center;max-width:460px}
+  .cup-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;width:100%;max-width:100%;margin:0 auto}
+  .cup-smoke{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:60px;height:80px;opacity:0.6;pointer-events:none}
+  .smoke-particle{position:absolute;width:8px;height:8px;background:rgba(255,255,255,0.08);border-radius:50%;filter:blur(2px);animation:smokeFloat 4s ease-in-out infinite}
+  .smoke-particle:nth-child(1){left:20px;bottom:0;animation-delay:0s;width:6px;height:6px}
+  .smoke-particle:nth-child(2){left:30px;bottom:10px;animation-delay:0.5s;width:8px;height:8px}
+  .smoke-particle:nth-child(3){left:40px;bottom:5px;animation-delay:1s;width:7px;height:7px}
+  .smoke-particle:nth-child(4){left:25px;bottom:15px;animation-delay:1.5s;width:6px;height:6px}
+  .smoke-particle:nth-child(5){left:35px;bottom:20px;animation-delay:2s;width:9px;height:9px}
+  @keyframes smokeFloat{0%{transform:translateY(0) translateX(0) scale(0.8);opacity:0}20%{opacity:0.6}50%{transform:translateY(-30px) translateX(5px) scale(1.2);opacity:0.4}100%{transform:translateY(-60px) translateX(-5px) scale(0.6);opacity:0}}
+
+.cup-svg{width:min(30vh, calc(100vw - 40px));max-width:min(30vh, calc(100vw - 40px));max-height:40vh;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.7)); transition: transform .6s var(--ios-spring); will-change: transform;margin:0 auto;display:block;position:relative }
+  .cup-count{font-size:30px;font-weight:900}
+  .open-code{padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));cursor:pointer}
+  .return-purchase{margin-top:6px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:transparent;cursor:pointer;font-weight:800}
+  .used{display:flex;flex-direction:column;align-items:center;color:var(--muted)}
+  .buy-again{margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));cursor:pointer;font-weight:900}
+  .partners-list{position:absolute;top:138px;left:10px;right:10px;z-index:11;pointer-events:none}
+  .partners-list .panel{max-height:0;overflow:hidden;transition:max-height .45s var(--ios-spring), padding .25s var(--ios-spring), transform .45s var(--ios-spring), opacity .35s var(--ios-spring);transform-origin:top center;border-radius:12px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(8px);padding:0 8px;opacity:0;transform: translateY(-8px) scale(.995)}
+  .partners-list.open .panel{max-height:260px;pointer-events:auto;padding:8px;opacity:1;transform:none}
+  .partner-item{padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .18s var(--ios-spring), transform .18s var(--ios-spring)}
+  .partner-item:active{transform:translateY(2px) scale(.998)} .partner-item:hover{background: rgba(255,255,255,0.02)} .partner-item small{color:var(--muted);font-size:12px}
+
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);z-index:60}
+  .overlay.show{display:flex}
+  .popup{width:92%;max-width:520px;border-radius:16px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.07);box-shadow:0 40px 90px rgba(0,0,0,0.8);backdrop-filter:blur(12px);will-change:transform,opacity}
+  .popup .close{position:absolute;right:12px;top:10px;cursor:pointer;opacity:.7}
+  .popup .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}
+  .btn{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--fg);cursor:pointer;font-weight:800;transition:all 0.2s var(--ios-spring);will-change:transform}
+  .btn:active{transform:scale(0.95)}
+  .btn.primary{background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06))}
+  .partner-item:active{transform:translateY(2px) scale(.998);transition:transform 0.1s var(--ios-spring)}
+  .history-btn:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  .open-code:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  .return-purchase:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  .buy-again:active{transform:scale(0.95);transition:transform 0.1s var(--ios-spring)}
+  .purchase-range{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .range-value{min-width:56px;text-align:center;font-weight:900}
+  .small-muted{color:var(--muted);font-size:13px}
+  @media (max-width:380px){ .splash h1{font-size:34px} .cta{padding:14px} .buy-btn{padding:12px 14px} .cup-svg{width:min(30vh, calc(100vw - 40px));max-width:min(30vh, calc(100vw - 40px))} }
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <div class="splash" id="splash" role="dialog" aria-hidden="false">
+    <div class="splash-animation">
+      <svg class="splash-cup" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="splashGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0.96"/>
+          </linearGradient>
+          <filter id="splashShadow">
+            <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.55"/>
+          </filter>
+        </defs>
+        <g filter="url(#splashShadow)" transform="translate(6,6)">
+          <ellipse cx="54" cy="86" rx="36" ry="6" fill="rgba(255,255,255,0.04)"/>
+          <path d="M20 36 C18 26 28 18 44 18 L68 18 C84 18 94 26 92 36 L92 50 C92 66 70 74 54 74 C38 74 20 66 20 50 Z" fill="url(#splashGrad)"/>
+          <path d="M32 42 C38 36 70 36 80 42 C78 46 66 50 54 50 C42 50 34 46 32 42 Z" fill="#0b0b0b" id="coffeeSurface"/>
+          <path d="M88 42 C98 44 98 64 88 64" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>
+      <div class="splash-coffee"></div>
+      <svg class="splash-hand" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M30 20 Q25 15 20 20 Q15 25 20 30 L25 50 Q20 55 25 60 L35 70 Q40 75 45 70 L55 60 Q60 55 55 50 L50 30 Q45 25 50 20 Q55 15 50 10 Q45 5 40 10 L35 15 Q30 10 30 20 Z" fill="rgba(255,255,255,0.9)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="logo" id="splashLogo" style="position:absolute;bottom:80px;left:50%;transform:translateX(-50%);opacity:0;animation:logoFadeIn 0.6s var(--ios-spring) 1.5s forwards">
+      <h1 style="margin:0;font-size:32px;font-weight:900">CoffeePass</h1>
+      <p class="small-muted" style="margin-top:8px">Подписка на кофе в Перми</p>
+    </div>
+
+  <header style="opacity:0;">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="partners-btn" id="partnersBtn" role="button" aria-pressed="false"><div class="dot" aria-hidden="true"></div><div style="font-size:14px">Наши партнёры</div></div>
+      <button class="history-btn" id="historyBtn">История</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px"><div style="font-weight:700;color:var(--muted)">Пермь</div></div>
+  </header>
+
+<div class="partners-list" id="partnersList" aria-hidden="true">
+    <div class="panel">
+      <div class="partner-item" data-name="Кофейня на Набережной"><div><div style="font-weight:700">Кофейня на Набережной</div><small class="small-muted">Уют у Камской набережной</small></div><div style="font-size:12px;color:var(--muted)">ул. Набережная, 12</div></div>
+      <div class="partner-item" data-name="Teatral Coffee"><div><div style="font-weight:700">Teatral Coffee</div><small class="small-muted">Рядом с театром</small></div><div style="font-size:12px;color:var(--muted)">ул. Театральная, 5</div></div>
+      <div class="partner-item" data-name="Горка Кофе"><div><div style="font-weight:700">Горка Кофе</div><small class="small-muted">Терраса у памятника</small></div><div style="font-size:12px;color:var(--muted)">пл. Ворота, 1</div></div>
+      <div class="partner-item" data-name="Кофе и Пермь"><div><div style="font-weight:700">Кофе и Пермь</div><small class="small-muted">Классика в центре</small></div><div style="font-size:12px;color:var(--muted)">ул. Ленина, 44</div></div>
+    </div>
+  </div>
+
+  <main id="main" style="opacity:0;">
+    <div id="prePurchaseArea" style="width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;overflow-x:hidden;box-sizing:border-box;">
+      <div class="cta subscription-card" data-plan="month" style="transition:all 0.3s var(--ios-spring);transform:scale(1)">
+        <div class="info">
+          <div class="title">CoffeePass — 12 кофе в месяц</div>
+          <div class="sub">Пермь · Выгодно и просто</div>
+          <div class="pitch" style="margin-top:8px;font-weight:700">2 000 ₽ = 12 чашек → ~167 ₽/кофе. Бери выгодно.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <div class="price">2 000 ₽</div>
+          <div class="buy-btn pulse" data-plan="month" role="button" tabindex="0" style="transition:all 0.2s var(--ios-spring)">
+            <div style="display:flex;flex-direction:column;text-align:right">
+              <div class="label">Взять CoffeePass</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:4px">12 чашек · месяц</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="cta subscription-card" data-plan="week" style="transition:all 0.3s var(--ios-spring);transform:scale(1)">
+        <div class="info">
+          <div class="title">CoffeePass — 3 кофе на неделю</div>
+          <div class="sub">Пермь · Быстрый старт</div>
+          <div class="pitch" style="margin-top:8px;font-weight:700">99 ₽ = 3 чашки → ~33 ₽/кофе. Попробуй сейчас.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <div class="price">99 ₽</div>
+          <div class="buy-btn" data-plan="week" role="button" tabindex="0" style="transition:all 0.2s var(--ios-spring)">
+            <div style="display:flex;flex-direction:column;text-align:right">
+              <div class="label">Взять CoffeePass</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:4px">3 чашки · неделя</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="cta subscription-card" data-plan="quarter" style="transition:all 0.3s var(--ios-spring);transform:scale(1)">
+        <div class="info">
+          <div class="title">CoffeePass — 50 кофе на 3 месяца</div>
+          <div class="sub">Пермь · Максимальная выгода</div>
+          <div class="pitch" style="margin-top:8px;font-weight:700">4 990 ₽ = 50 чашек → ~100 ₽/кофе. Лучшая цена.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <div class="price">4 990 ₽</div>
+          <div class="buy-btn" data-plan="quarter" role="button" tabindex="0" style="transition:all 0.2s var(--ios-spring)">
+            <div style="display:flex;flex-direction:column;text-align:right">
+              <div class="label">Взять CoffeePass</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:4px">50 чашек · 3 месяца</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="max-width:100%;width:100%;text-align:center;color:var(--muted);font-size:13px;padding:0 20px;box-sizing:border-box;">Подписка стартует сразу после оплаты. Коды одноразовые, показывай кассиру.</div>
+      <div id="addCupsBtn" style="display:none;max-width:calc(100% - 40px);width:100%;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));cursor:pointer;font-weight:900;text-align:center;transition:all 0.2s var(--ios-spring);box-sizing:border-box;">Докупить чашки отдельно</div>
+    </div>
+
+    <div id="postPurchaseArea" style="display:none;width:100%;max-width:100vw;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow-x:hidden;padding:20px 0;">
+      <div class="cup-area" id="cupArea" aria-live="polite" style="width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;">
+        <div class="cup-smoke" id="cupSmoke">
+          <div class="smoke-particle"></div>
+          <div class="smoke-particle"></div>
+          <div class="smoke-particle"></div>
+          <div class="smoke-particle"></div>
+          <div class="smoke-particle"></div>
+        </div>
+        <svg class="cup-svg" id="cupSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="gA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.96"/></linearGradient><filter id="fShadow"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.55"/></filter></defs>
+          <g filter="url(#fShadow)" transform="translate(6,6)"><ellipse cx="54" cy="86" rx="36" ry="6" fill="rgba(255,255,255,0.04)"/><path d="M20 36 C18 26 28 18 44 18 L68 18 C84 18 94 26 92 36 L92 50 C92 66 70 74 54 74 C38 74 20 66 20 50 Z" fill="url(#gA)"/><path d="M32 42 C38 36 70 36 80 42 C78 46 66 50 54 50 C42 50 34 46 32 42 Z" fill="#0b0b0b"/><path d="M88 42 C98 44 98 64 88 64" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/></g>
+        </svg>
+        <div class="cup-count" id="cupCount">12 чашек</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-direction:column;">
+          <div class="open-code" id="openCodeBtn" role="button" tabindex="0">Открыть код</div>
+          <button class="return-purchase" id="returnPurchaseBtn" aria-label="Вернуться к покупке" style="display:none">Вернуться к покупке</button>
+        </div>
+      </div>
+    </div>
+
+<div id="usedArea" style="display:none;width:100%;align-items:center;justify-content:center;">
+      <div class="used">
+        <svg viewBox="0 0 200 200" width="160" aria-hidden="true"><path d="M40 40 q30 -30 60 -30 q30 0 60 30 q0 50 -60 60 q-50 -5 -60 -60 z" fill="#999"/><circle cx="85" cy="85" r="4" fill="#666"/><circle cx="115" cy="85" r="4" fill="#666"/></svg>
+        <div style="font-weight:900;font-size:18px;color:var(--muted)">Все попытки использованы</div>
+        <div style="max-width:320px;color:var(--muted);text-align:center">Подписка активна — пополнится в новом месяце.</div>
+        <button class="buy-again" id="buyAgainBtn">Купить CoffeePass</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="watermark">CoffeePass</div>
+</div>
+
+<!-- POPUP -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupDesc">
+    <div class="close" id="popupClose" aria-label="Закрыть">✕</div>
+    <div id="popupContent"></div>
+    <div class="actions" id="popupActions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  
+  // ============ DOM SELECTORS ============
+  const $ = s => document.querySelector(s);
+  
+  const fx = $('#fx');
+  const splash = $('#splash');
+  const splashLogo = $('#splashLogo');
+  const partnersBtn = $('#partnersBtn');
+  const partnersList = $('#partnersList');
+  const partnersPanel = partnersList ? partnersList.querySelector('.panel') : null;
+  const historyBtn = $('#historyBtn');
+  const buyBtn = $('#buyBtn');
+  const prePurchaseArea = $('#prePurchaseArea');
+  const postPurchaseArea = $('#postPurchaseArea');
+  const usedArea = $('#usedArea');
+  const cupCountEl = $('#cupCount');
+  const openCodeBtn = $('#openCodeBtn');
+  const cupSvg = $('#cupSvg');
+  const returnPurchaseBtn = $('#returnPurchaseBtn');
+  const buyAgainBtn = $('#buyAgainBtn');
+  
+  const overlay = $('#overlay');
+  const popup = $('#popup');
+  const popupContent = $('#popupContent');
+  const popupActions = $('#popupActions');
+  const popupClose = $('#popupClose');
+  
+  // ============ CONFIGURATION ============
+  // ЗАМЕНИТЕ НА СВОЙ URL БЭКЕНДА
+  const API_BASE_URL = 'https://coffe-pass-production.up.railway.app'; // или 'http://localhost:10000'
+  
+  // Тарифы
+  const PLANS = {
+    week: { cups: 3, price: 99, duration: 'week', name: 'Неделя' },
+    month: { cups: 12, price: 2000, duration: 'month', name: 'Месяц' },
+    quarter: { cups: 50, price: 4990, duration: 'quarter', name: '3 месяца' }
+  };
+  
+  // State
+  let state = {
+    purchased: false,
+    remaining: 0,
+    month: null,
+    subscription: null,
+    partners: [],
+    activePlan: null, // 'week', 'month', 'quarter' или null
+    planExpiresAt: null // дата окончания активного плана
+  };
+  
+  let user = null;
+  let token = null;
+  let tg = null;
+  
+  // ============ VISUAL EFFECTS ============
+  
+  // Create floating coffee beans
+  function createBeans() {
+    for(let i = 0; i < 9; i++) {
+      const b = document.createElement('div');
+      b.className = 'bean';
+      const left = Math.random() * 100;
+      const dur = 8000 + Math.random() * 12000;
+      b.style.left = left + 'vw';
+      b.style.width = (10 + Math.random() * 24) + 'px';
+      b.style.height = (8 + Math.random() * 16) + 'px';
+      b.style.background = 'rgba(255,255,255,' + (0.04 + Math.random() * 0.1) + ')';
+      b.style.borderRadius = (8 + Math.random() * 10) + 'px / 6px';
+      b.style.animationDuration = dur + 'ms';
+      b.style.animationDelay = (-Math.random() * dur) + 'ms';
+      b.style.animationTimingFunction = 'cubic-bezier(.22,1.0,.36,1.0)';
+      fx.appendChild(b);
+    }
+  }
+  
+  // Haptic feedback with iOS feel
+  function haptic(name) {
+    try {
+      if (tg && tg.HapticFeedback) {
+        switch(name) {
+          case 'strong':
+            tg.HapticFeedback.impactOccurred('heavy');
+            break;
+          case 'confirm':
+            tg.HapticFeedback.notificationOccurred('success');
+            break;
+          case 'splash':
+            tg.HapticFeedback.impactOccurred('medium');
+            break;
+          default:
+            tg.HapticFeedback.selectionChanged();
+        }
+      }
+    } catch(e) {}
+  }
+  
+  // ============ API INTEGRATION ============
+  
+  // Unified API request helper
+  async function apiRequest(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const headers = {
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`API Error ${response.status}: ${errorText}`);
+        throw new Error(`API Error ${response.status}: ${errorText}`);
+      }
+      
+      const data = await response.json();
+      return data;
+      
+    } catch (error) {
+      console.error('API Request Error:', error);
+      throw error;
+    }
+  }
+  
+  // Telegram authentication
+  async function authenticateWithTelegram() {
+    try {
+      let initData;
+      
+      // Пытаемся получить данные из Telegram WebApp
+      if (tg) {
+        // Используем initData если доступен (полная строка с подписью)
+        if (tg.initData) {
+          initData = tg.initData;
+          console.log('✅ Получен initData из Telegram WebApp');
+        } 
+        // Если initData нет, но есть initDataUnsafe, формируем данные вручную
+        else if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          const user = tg.initDataUnsafe.user;
+          const authDate = Math.floor(Date.now() / 1000);
+          
+          // Формируем initData строку
+          const userData = {
+            id: user.id,
+            first_name: user.first_name || '',
+            last_name: user.last_name || '',
+            username: user.username || '',
+            language_code: user.language_code || 'ru'
+          };
+          
+          initData = `user=${encodeURIComponent(JSON.stringify(userData))}&auth_date=${authDate}`;
+          console.log('✅ Сформирован initData из initDataUnsafe:', {
+            id: userData.id,
+            name: userData.first_name,
+            username: userData.username
+          });
+        }
+      }
+      
+      // Если данных нет, используем тестовые данные
+      if (!initData) {
+        console.warn('⚠️ Telegram WebApp не обнаружен, используем тестовые данные');
+        const testUser = {
+          id: Math.floor(Math.random() * 1000000),
+          first_name: 'Тестовый',
+          username: 'testuser' + Date.now(),
+          language_code: 'ru'
+        };
+        initData = `user=${encodeURIComponent(JSON.stringify(testUser))}&auth_date=${Math.floor(Date.now()/1000)}`;
+      }
+      
+      console.log('📤 Отправляем данные на бекенд для сохранения...');
+      
+      // Отправляем данные на бекенд для сохранения/создания аккаунта
+      const response = await apiRequest('/api/auth/telegram', {
+        method: 'POST',
+        body: JSON.stringify({ initData })
+      });
+      
+      if (!response.success) {
+        throw new Error(response.error || 'Ошибка авторизации');
+      }
+      
+      // Сохраняем токен и данные пользователя
+      token = response.token;
+      user = response.user;
+      
+      console.log('✅ Пользователь авторизован:', {
+        id: user.id,
+        telegram_id: user.telegram_id,
+        name: user.first_name,
+        username: user.username
+      });
+      
+      // Загружаем состояние пользователя (все сохраненные данные)
+      console.log('📥 Загружаем сохраненные данные пользователя...');
+      await loadUserState();
+      
+      return true;
+      
+    } catch (error) {
+      console.error('❌ Ошибка авторизации:', error);
+      
+      showPopup(
+        `<div style="text-align:center">
+          <h3 style="font-weight:900;margin-bottom:12px">Ошибка соединения</h3>
+          <p class="small-muted">${error.message || 'Попробуйте обновить страницу'}</p>
+        </div>`, 
+        [{text:'Обновить', cls:'btn primary', cb: ()=>{ location.reload(); }}]
+      );
+      return false;
+    }
+  }
+  
+  // Load user state from server - загружает ВСЕ сохраненные данные пользователя
+  async function loadUserState() {
+    try {
+      console.log('📥 Запрос данных пользователя с бекенда...');
+      
+      const data = await apiRequest('/api/user/state');
+      
+      console.log('✅ Данные получены:', {
+        purchased: data.purchased,
+        remaining: data.remaining,
+        month: data.month,
+        codesCount: data.codes?.length || 0,
+        paymentsCount: data.payments?.length || 0,
+        partnersCount: data.partners?.length || 0
+      });
+      
+      // Сохраняем все данные пользователя
+      state = {
+        purchased: data.purchased || false,
+        remaining: data.remaining || 0,
+        month: data.month,
+        subscription: data.subscription,
+        partners: data.partners || [],
+        codes: data.codes || [],
+        payments: data.payments || []
+      };
+      
+      // Обновляем данные пользователя если они пришли с сервера
+      if (data.user) {
+        user = {
+          ...user,
+          ...data.user
+        };
+      }
+      
+      // Обновляем интерфейс с загруженными данными
+      renderByState();
+      
+      console.log('✅ Все данные пользователя загружены и отображены');
+      
+    } catch (error) {
+      console.error('❌ Ошибка загрузки состояния:', error);
+      
+      if (error.message.includes('404') || error.message.includes('401')) {
+        console.log('🔄 Токен недействителен, повторная авторизация...');
+        await authenticateWithTelegram();
+      } else {
+        showPopup(
+          `<div style="text-align:center">
+            <div style="color:#ff6b6b;font-weight:900;margin-bottom:12px">Ошибка загрузки</div>
+            <p class="small-muted">Не удалось загрузить данные: ${error.message || 'Неизвестная ошибка'}</p>
+          </div>`, 
+          [{text:'Повторить', cls:'btn primary', cb: loadUserState}]
+        );
+      }
+    }
+  }
+  
+  // ============ ОПЛАТА ЧЕРЕЗ TBANK ============
+  
+  async function processPayment(count) {
+    try {
+      console.log(`💰 Создаем платеж на ${count} чашек...`);
+      
+      const response = await apiRequest('/api/create-payment', {
+        method: 'POST',
+        body: JSON.stringify({ cups: count })
+      });
+      
+      if (response.success && response.payment_url) {
+        haptic('confirm');
+        hidePopup();
+        
+        // Открываем окно оплаты
+        openTBankPayment(response.payment_url, response.payment_id, count);
+      }
+      
+    } catch (error) {
+      console.error('❌ Ошибка создания платежа:', error);
+      
+      // Для тестирования - используем тестовую оплату если основная не работает
+      if (error.message.includes('tbank') || error.message.includes('create-payment')) {
+        console.log('🔄 Используем тестовую оплату...');
+        await testPayment(count);
+      } else {
+        showPopup(
+          `<div style="text-align:center">
+            <div style="color:#ff6b6b;font-weight:900;font-size:18px;margin-bottom:12px">Ошибка оплаты</div>
+            <p class="small-muted">${error.message || 'Попробуйте снова'}</p>
+          </div>`, 
+          [{text:'Повторить', cls:'btn primary', cb: () => processPayment(count)}]
+        );
+      }
+    }
+  }
+  
+  function openTBankPayment(paymentUrl, paymentId, cups) {
+    // Открываем в новом окне
+    const paymentWindow = window.open(
+      paymentUrl,
+      'tbank_payment',
+      'width=500,height=700,scrollbars=yes,resizable=yes'
+    );
+    
+    if (!paymentWindow) {
+      // Если блокируется popup, показываем ссылку
+      showPopup(
+        `<div style="text-align:center">
+          <div style="font-weight:900;font-size:20px;margin-bottom:16px">Оплата</div>
+          <div class="small-muted" style="margin-bottom:20px">
+            Нажмите на ссылку ниже для оплаты. После оплаты чашки автоматически добавятся в ваш аккаунт.
+          </div>
+          <a href="${paymentUrl}" 
+             target="_blank"
+             style="display:inline-block;padding:14px 24px;background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+                    border-radius:12px;border:1px solid rgba(255,255,255,0.06);color:var(--fg);text-decoration:none;font-weight:900;margin-bottom:16px;">
+            Перейти к оплате
+          </a>
+          <div style="font-size:12px;color:var(--muted)">
+            ID платежа: ${paymentId}
+          </div>
+        </div>`,
+        [{text:'Закрыть', cls:'btn', cb: hidePopup}]
+      );
+    } else {
+      // Показываем сообщение об ожидании
+      showPopup(
+        `<div style="text-align:center">
+          <div style="font-weight:900;font-size:20px;margin-bottom:16px">Открылось окно оплаты</div>
+          <div class="small-muted" style="margin-bottom:20px">
+            Оплатите ${count} чашек в открывшемся окне. После успешной оплаты чашки автоматически добавятся.
+          </div>
+          <div style="padding:12px;background:rgba(255,255,255,0.02);border-radius:12px;border:1px solid rgba(255,255,255,0.05);">
+            <div style="font-size:14px;color:var(--muted);margin-bottom:4px">Если окно не открылось:</div>
+            <a href="${paymentUrl}" 
+               target="_blank"
+               style="color:#4dabf7;text-decoration:none;font-weight:600;">
+              Нажмите здесь для оплаты
+            </a>
+          </div>
+        </div>`,
+        [{text:'Закрыть', cls:'btn', cb: hidePopup}]
+      );
+    }
+    
+    // Проверяем статус оплаты каждые 5 секунд
+    const checkInterval = setInterval(async () => {
+      try {
+        if (paymentWindow && paymentWindow.closed) {
+          clearInterval(checkInterval);
+          await checkPaymentStatus(paymentId);
+        }
+      } catch (e) {
+        console.error('Ошибка проверки окна:', e);
+      }
+    }, 5000);
+    
+    // Также делаем периодическую проверку статуса
+    setTimeout(async () => {
+      clearInterval(checkInterval);
+      await checkPaymentStatus(paymentId);
+    }, 60000); // Через 1 минуту
+  }
+  
+  async function checkPaymentStatus(paymentId) {
+    try {
+      const statusResponse = await apiRequest(`/api/payment-status/${paymentId}`);
+      
+      if (statusResponse.status === 'completed') {
+        // Успешная оплата
+        haptic('confirm');
+        await loadUserState(); // Перезагружаем состояние
+        
+        showPopup(
+          `<div style="text-align:center">
+            <div style="font-size:48px;margin-bottom:16px">🎉</div>
+            <div style="font-weight:900;font-size:20px;margin-bottom:12px">Оплата успешна!</div>
+            <div class="small-muted">
+              Чашки добавлены в ваш аккаунт.<br>
+              Теперь доступно <strong style="color:var(--fg)">${state.remaining} чашек</strong>
+            </div>
+          </div>`, 
+          [{text:'Отлично!', cls:'btn primary', cb: hidePopup}]
+        );
+      } else if (statusResponse.status === 'failed') {
+        showPopup(
+          `<div style="text-align:center">
+            <div style="color:#ff6b6b;font-weight:900;font-size:18px;margin-bottom:12px">Оплата не прошла</div>
+            <p class="small-muted">Попробуйте снова</p>
+          </div>`, 
+          [{text:'Повторить', cls:'btn primary', cb: () => openPurchaseDialog()}]
+        );
+      }
+    } catch (error) {
+      console.error('Ошибка проверки статуса:', error);
+    }
+  }
+  
+  // Тестовая оплата для разработки
+  async function testPayment(count) {
+    try {
+      const response = await apiRequest('/api/test-payment', {
+        method: 'POST',
+        body: JSON.stringify({ cups: count })
+      });
+      
+      if (response.success) {
+        haptic('confirm');
+        await loadUserState();
+        
+        showPopup(
+          `<div style="text-align:center">
+            <div style="font-size:48px;margin-bottom:16px">🎉</div>
+            <div style="font-weight:900;font-size:20px;margin-bottom:12px">Тестовая оплата успешна!</div>
+            <div class="small-muted">
+              Добавлено <strong>${count}</strong> чашек.<br>
+              Теперь доступно <strong style="color:var(--fg)">${state.remaining} чашек</strong>
+            </div>
+          </div>`, 
+          [{text:'Отлично!', cls:'btn primary', cb: hidePopup}]
+        );
+      }
+    } catch (error) {
+      console.error('Ошибка тестовой оплаты:', error);
+      throw error;
+    }
+  }
+  
+  // Generate code for partner
+  async function generateCodeForPartner(partnerName) {
+    try {
+      const response = await apiRequest('/api/codes/generate', {
+        method: 'POST',
+        body: JSON.stringify({ partner_name: partnerName })
+      });
+      
+      if (response.success) {
+        // Обновляем локальное состояние
+        state.remaining = Math.max(0, state.remaining - 1);
+        renderByState();
+        
+        return response.code;
+      }
+      
+    } catch (error) {
+      console.error('❌ Ошибка генерации кода:', error);
+      throw error;
+    }
+  }
+  
+  // Load user history
+  async function loadHistory() {
+    try {
+      const historyData = await apiRequest('/api/history');
+      return historyData;
+    } catch (error) {
+      console.error('❌ Ошибка загрузки истории:', error);
+      return { codes: [], payments: [] };
+    }
+  }
+  
+  // ============ UI FUNCTIONS ============
+  
+  // Splash screen animation
+  function showSplashThenHide() {
+    haptic('splash');
+    
+    // Скрываем весь контент до окончания splash
+    const headerEl = document.querySelector('header');
+    const mainEl = document.querySelector('main');
+    if (headerEl) headerEl.classList.remove('visible');
+    if (mainEl) mainEl.classList.remove('visible');
+    
+    if (!splash || !splashLogo) {
+      setTimeout(() => {
+        if (headerEl) headerEl.style.opacity = '1';
+        if (mainEl) mainEl.style.opacity = '1';
+        renderByState();
+      }, 500);
+      return;
+    }
+    
+    splash.classList.remove('hidden');
+    splash.setAttribute('aria-hidden', 'false');
+    
+    // Анимация появления логотипа после анимации кофе
+    setTimeout(() => {
+      if (splashLogo) {
+        splashLogo.style.transform = 'translateX(-50%) translateY(10px)';
+        splashLogo.style.opacity = '0';
+        setTimeout(() => {
+          splashLogo.style.transition = 'all 0.6s var(--ios-spring)';
+          splashLogo.style.transform = 'translateX(-50%) translateY(0)';
+          splashLogo.style.opacity = '1';
+        }, 50);
+      }
+    }, 1500);
+    
+    // Скрываем splash и показываем контент после завершения всех анимаций
+    setTimeout(() => {
+      splash.classList.add('hidden');
+      splash.setAttribute('aria-hidden', 'true');
+      
+      // Показываем контент с анимацией
+      setTimeout(() => {
+        if (headerEl) {
+          headerEl.style.opacity = '1';
+          headerEl.style.transition = 'opacity 0.5s var(--ios-spring)';
+        }
+        if (mainEl) {
+          mainEl.style.opacity = '1';
+          mainEl.style.transition = 'opacity 0.5s var(--ios-spring)';
+        }
+        // Убеждаемся что renderByState вызывается
+        setTimeout(() => {
+          if (typeof renderByState === 'function') {
+            renderByState();
+          }
+        }, 200);
+      }, 100);
+      
+      setTimeout(() => {
+        try {
+          splash.style.display = 'none';
+        } catch(e) {}
+      }, 800);
+    }, 3500); // Увеличиваем время для полной анимации
+  }
+  
+  // Render UI based on state
+  function renderByState() {
+    const now = new Date();
+    const curMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    
+    // Проверяем, активен ли план
+    const hasActivePlan = state.activePlan && state.planExpiresAt && new Date(state.planExpiresAt) > now;
+    
+    // Month reset logic (только для месячного плана)
+    if (state.month && state.month !== curMonth && state.activePlan === 'month') {
+      state.purchased = false;
+      state.remaining = 0;
+      state.month = curMonth;
+      state.activePlan = null;
+      state.planExpiresAt = null;
+    }
+    
+    // Блокируем карточки тарифов, если есть активный план
+    const subscriptionCards = document.querySelectorAll('.subscription-card');
+    subscriptionCards.forEach(card => {
+      if (hasActivePlan && card.dataset.plan !== state.activePlan) {
+        card.classList.add('disabled');
+      } else {
+        card.classList.remove('disabled');
+      }
+    });
+    
+    // Показываем кнопку "Докупить чашки" если есть активный план
+    const addCupsBtn = document.getElementById('addCupsBtn');
+    if (addCupsBtn) {
+      if (hasActivePlan && state.remaining > 0) {
+        addCupsBtn.style.display = 'block';
+        addCupsBtn.style.opacity = '0';
+        addCupsBtn.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          addCupsBtn.style.transition = 'all 0.4s var(--ios-spring)';
+          addCupsBtn.style.opacity = '1';
+          addCupsBtn.style.transform = 'translateY(0)';
+        }, 50);
+      } else {
+        addCupsBtn.style.display = 'none';
+      }
+    }
+    
+    // Show appropriate area
+    if (state.purchased && state.remaining > 0) {
+      prePurchaseArea.style.display = 'none';
+      postPurchaseArea.style.display = 'flex';
+      usedArea.style.display = 'none';
+      
+      if (cupCountEl) {
+        cupCountEl.style.opacity = '0.5';
+        cupCountEl.textContent = `${state.remaining} чашек`;
+        setTimeout(() => {
+          cupCountEl.style.transition = 'opacity 0.4s cubic-bezier(.22,1.0,.36,1.0)';
+          cupCountEl.style.opacity = '1';
+        }, 50);
+      }
+      
+      if (returnPurchaseBtn) {
+        returnPurchaseBtn.style.display = 'none'; // Убираем, т.к. есть кнопка "Докупить чашки"
+      }
+      
+      // Анимация появления чашки с дымком
+      if (cupSvg) {
+        cupSvg.style.opacity = '0';
+        cupSvg.style.transform = 'translateY(20px) scale(0.9)';
+        setTimeout(() => {
+          cupSvg.style.transition = 'all 0.6s var(--ios-spring)';
+          cupSvg.style.opacity = '1';
+          cupSvg.style.transform = 'translateY(0) scale(1)';
+        }, 50);
+      }
+      
+      // Показываем дымок
+      const cupSmoke = document.getElementById('cupSmoke');
+      if (cupSmoke) {
+        cupSmoke.style.opacity = '0';
+        setTimeout(() => {
+          cupSmoke.style.transition = 'opacity 0.8s var(--ios-spring)';
+          cupSmoke.style.opacity = '1';
+        }, 300);
+      }
+    } else if (state.purchased && state.remaining === 0) {
+      prePurchaseArea.style.display = 'none';
+      postPurchaseArea.style.display = 'none';
+      usedArea.style.display = 'flex';
+    } else {
+      prePurchaseArea.style.display = 'flex';
+      postPurchaseArea.style.display = 'none';
+      usedArea.style.display = 'none';
+      
+      // Анимация появления карточек тарифов
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.subscription-card');
+        cards.forEach((card, index) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px) scale(0.95)';
+          setTimeout(() => {
+            card.style.transition = 'all 0.4s var(--ios-spring)';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0) scale(1)';
+          }, index * 100);
+        });
+      }, 100);
+    }
+  }
+  
+  // Format price
+  function formatPrice(x) {
+    return Math.round(x).toLocaleString('ru-RU') + ' ₽';
+  }
+  
+  // ============ PURCHASE FLOW ============
+  
+  // Обработка покупки тарифа
+  function handlePlanPurchase(planType) {
+    const plan = PLANS[planType];
+    if (!plan) {
+      console.error('Неизвестный тип тарифа:', planType);
+      return;
+    }
+    
+    // Проверяем, есть ли активный план
+    const now = new Date();
+    const hasActivePlan = state.activePlan && state.planExpiresAt && new Date(state.planExpiresAt) > now;
+    
+    if (hasActivePlan && state.activePlan !== planType) {
+      const activePlanName = PLANS[state.activePlan]?.name || 'активный план';
+      const expiresDate = new Date(state.planExpiresAt).toLocaleDateString('ru-RU');
+      
+      showPopup(
+        `<div style="font-weight:900;font-size:20px">Абонемент уже активен</div>
+        <div class="small-muted" style="margin-top:12px">
+          У вас уже есть активный абонемент "${activePlanName}" до ${expiresDate}.<br><br>
+          Вы можете докупить чашки отдельно, но новый абонемент можно купить только после окончания текущего.
+        </div>`, 
+        [
+          {text:'Понятно', cls:'btn', cb: hidePopup},
+          {text:'Докупить чашки', cls:'btn primary', cb: () => { hidePopup(); openAddCupsDialog(); }}
+        ]
+      );
+      return;
+    }
+    
+    // Показываем диалог подтверждения
+    showPopup(
+      `<div style="font-weight:900;font-size:20px">Оформить ${plan.name}</div>
+      <div class="small-muted" style="margin-top:12px">
+        ${plan.cups} чашек за ${formatPrice(plan.price)}<br>
+        <span style="font-size:12px;opacity:0.8">~${Math.round(plan.price / plan.cups)} ₽ за чашку</span>
+      </div>
+      <div style="margin-top:20px;text-align:center;padding:16px;background:rgba(255,255,255,0.02);border-radius:12px">
+        <div style="font-weight:900;font-size:24px">${formatPrice(plan.price)}</div>
+      </div>`,
+      [
+        {text:'Отмена', cls:'btn', cb: hidePopup},
+        {text:`Оплатить ${formatPrice(plan.price)}`, cls:'btn primary', cb: () => { hidePopup(); processPlanPayment(planType); }}
+      ]
+    );
+  }
+  
+  // Покупка тарифа
+  async function processPlanPayment(planType) {
+    const plan = PLANS[planType];
+    if (!plan) return;
+    
+    try {
+      console.log(`💰 Создаем платеж на тариф ${planType}: ${plan.cups} чашек за ${plan.price}₽`);
+      
+      const response = await apiRequest('/api/create-payment', {
+        method: 'POST',
+        body: JSON.stringify({ cups: plan.cups, amount: plan.price, plan: planType })
+      });
+      
+      if (response.success && response.payment_url) {
+        haptic('confirm');
+        
+        // Сохраняем информацию о плане
+        const now = new Date();
+        let expiresAt = new Date(now);
+        
+        if (planType === 'week') {
+          expiresAt.setDate(now.getDate() + 7);
+        } else if (planType === 'month') {
+          expiresAt.setMonth(now.getMonth() + 1);
+        } else if (planType === 'quarter') {
+          expiresAt.setMonth(now.getMonth() + 3);
+        }
+        
+        state.activePlan = planType;
+        state.planExpiresAt = expiresAt.toISOString();
+        
+        openTBankPayment(response.payment_url, response.payment_id, plan.cups);
+      }
+    } catch (error) {
+      console.error('❌ Ошибка создания платежа:', error);
+      showPopup(
+        `<div style="text-align:center">
+          <div style="color:#ff6b6b;font-weight:900;font-size:18px;margin-bottom:12px">Ошибка оплаты</div>
+          <p class="small-muted">${error.message || 'Попробуйте снова'}</p>
+        </div>`, 
+        [{text:'Повторить', cls:'btn primary', cb: () => { hidePopup(); processPlanPayment(planType); }}]
+      );
+    }
+  }
+  
+  // Докупить чашки отдельно
+  function openAddCupsDialog() {
+    const remaining = state.remaining || 0;
+    const maxCups = state.activePlan === 'quarter' ? 50 : (state.activePlan === 'week' ? 3 : 12);
+    const need = Math.max(0, maxCups - remaining);
+    
+    if (need === 0) {
+      showPopup(
+        `<div style="font-weight:900;font-size:20px">Пропуск заполнен</div>
+        <div class="small-muted" style="margin-top:12px">
+          У вас уже <strong>${remaining}/${maxCups}</strong> чашек.
+        </div>`, 
+        [{text:'Понятно', cls:'btn primary', cb: hidePopup}]
+      );
+      return;
+    }
+    
+    const perCup = 167; // Цена за чашку при докупке
+    renderTopUpDialog(1, need, need, need, false, perCup);
+  }
+  
+  function openPurchaseDialog() {
+    // Старая функция для обратной совместимости
+    handlePlanPurchase('month');
+  }
+  
+  function renderTopUpDialog(minCount, maxCount, defaultCount, need, isNewSubscription, perCupOverride = null) {
+    const perCup = perCupOverride || 167; // Цена за чашку при докупке
+    const initialPrice = Math.round(perCup * defaultCount);
+    
+    const html = `<div style="font-weight:900;font-size:20px">
+        ${isNewSubscription ? 'Оформить пропуск' : 'Докупить чашки'}
+      </div>
+      <div class="small-muted" style="margin-top:12px">
+        ${isNewSubscription 
+          ? 'Выберите количество чашек для покупки.' 
+          : `Вам не хватает <strong>${need}</strong> чашек до заполнения пропуска.`}
+      </div>
+      
+      <div class="purchase-range" style="margin-top:24px">
+        <input id="cupRange" type="range" min="${minCount}" max="${maxCount}" value="${defaultCount}" />
+        <div class="range-value" id="rangeValue">${defaultCount}</div>
+      </div>
+      
+      <div style="margin-top:20px;text-align:center;padding:16px;background:rgba(255,255,255,0.02);border-radius:12px">
+        <div class="small-muted">Цена за чашку: ${formatPrice(perCup)}</div>
+        <div style="margin-top:8px;font-weight:900;font-size:24px" id="totalPrice">${formatPrice(initialPrice)}</div>
+      </div>
+      
+      <div style="margin-top:16px;font-size:13px;color:var(--muted);text-align:center">
+        Можете уменьшить количество чашек для частичной оплаты.
+      </div>`;
+    
+    showPopup(html, [
+      { 
+        text: 'Отмена', 
+        cls: 'btn', 
+        cb: hidePopup 
+      },
+      { 
+        text: `Оплатить ${defaultCount} — ${formatPrice(initialPrice)}`, 
+        cls: 'btn primary', 
+        cb: () => { 
+          const cnt = Number(document.getElementById('cupRange')?.value || defaultCount); 
+          processPayment(cnt); 
+        }
+      }
+    ]);
+    
+    setTimeout(() => {
+      const range = document.getElementById('cupRange');
+      const valEl = document.getElementById('rangeValue');
+      const priceEl = document.getElementById('totalPrice');
+      
+      if (!range) return;
+      
+      range.addEventListener('input', () => {
+        const v = Number(range.value);
+        valEl.textContent = v;
+        const price = Math.round(perCup * v);
+        priceEl.textContent = formatPrice(price);
+        
+        const payBtn = Array.from(popupActions.querySelectorAll('button'))
+          .find(b => b.classList.contains('primary'));
+        if (payBtn) {
+          payBtn.textContent = `Оплатить ${v} — ${formatPrice(price)}`;
+        }
+      });
+    }, 40);
+  }
+  
+  // ============ CODE GENERATION FLOW ============
+  
+  async function showCodeAndUse() {
+    if (!state.purchased || state.remaining <= 0) {
+      showPopup(
+        `<div style="font-weight:900;font-size:20px">Коды недоступны</div>
+        <div class="small-muted" style="margin-top:12px">
+          У вас нет доступных чашек.
+        </div>`, 
+        [{text:'Купить пропуск', cls:'btn primary', cb: () => {
+          hidePopup();
+          openPurchaseDialog();
+        }}]
+      );
+      return;
+    }
+    
+    let partners = state.partners;
+    if (partners.length === 0) {
+      const partnersResponse = await apiRequest('/api/partners');
+      partners = partnersResponse || [];
+    }
+    
+    // Если все еще нет партнеров, используем дефолтные
+    if (partners.length === 0) {
+      partners = [
+        { id: 1, name: "Кофейня на Набережной", address: "ул. Набережная, 12", description: "Уют у Камской набережной" },
+        { id: 2, name: "Teatral Coffee", address: "ул. Театральная, 5", description: "Рядом с театром" },
+        { id: 3, name: "Горка Кофе", address: "пл. Ворота, 1", description: "Терраса у памятника" },
+        { id: 4, name: "Кофе и Пермь", address: "ул. Ленина, 44", description: "Классика в центре" }
+      ];
+    }
+    
+    const partnerHtml = partners.map(p => `
+      <div class="partner-item" 
+           data-id="${p.id}" 
+           data-name="${p.name}"
+           style="padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);
+                  margin-bottom:8px;cursor:pointer;transition:all .3s cubic-bezier(.22,1.0,.36,1.0);">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+          <div>
+            <div style="font-weight:900;font-size:16px">${p.name}</div>
+            <div class="small-muted" style="margin-top:4px">${p.description || ''}</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:right">
+            ${p.address || ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+    
+    showPopup(
+      `<div style="font-weight:900;font-size:20px">Выберите партнера</div>
+      <div class="small-muted" style="margin-top:12px">
+        Где будете забирать кофе?
+      </div>
+      <div style="margin-top:20px;max-height:320px;overflow-y:auto;padding-right:8px;">
+        ${partnerHtml}
+      </div>`, 
+      [{text: 'Отмена', cls: 'btn', cb: hidePopup}],
+      { disableClose: false }
+    );
+    
+    setTimeout(() => {
+      document.querySelectorAll('.partner-item').forEach(item => {
+        item.addEventListener('click', async () => {
+          const partnerName = item.dataset.name;
+          haptic('confirm');
+          
+          item.style.background = 'rgba(255,255,255,0.05)';
+          item.style.borderColor = 'rgba(255,255,255,0.1)';
+          item.style.transform = 'translateY(1px)';
+          
+          try {
+            const code = await generateCodeForPartner(partnerName);
+            
+            const html = `<div style="text-align:center">
+              <div style="font-weight:900;font-size:20px">Ваш код</div>
+              <div class="small-muted" style="margin-top:12px">
+                Покажите этот код кассиру в<br>
+                <strong>${partnerName}</strong>
+              </div>
+              
+              <div style="margin-top:24px;padding:24px;background:rgba(255,255,255,0.03);
+                         border-radius:16px;border:1px solid rgba(255,255,255,0.08);">
+                <div style="font-size:48px;font-weight:900;letter-spacing:8px;font-family:'Courier New',monospace;
+                           background:linear-gradient(90deg, #fff, rgba(255,255,255,0.8));
+                           -webkit-background-clip:text;background-clip:text;color:transparent;">
+                  ${code}
+                </div>
+              </div>
+              
+              <div style="margin-top:20px;padding:12px;background:rgba(255,255,255,0.02);
+                         border-radius:12px;border:1px solid rgba(255,255,255,0.05);">
+                <div class="small-muted" style="font-size:12px">
+                  ⚠️ Код одноразовый
+                </div>
+              </div>
+            </div>`;
+            
+            showPopup(html, 
+              [{text: 'Готово', cls: 'btn primary', cb: () => {
+                hidePopup();
+                
+                // Cup drinking animation
+                if (cupSvg) {
+                  cupSvg.classList.remove('used-anim');
+                  void cupSvg.offsetWidth;
+                  cupSvg.classList.add('used-anim');
+                  setTimeout(() => haptic('confirm'), 300);
+                }
+              }}], 
+              { disableClose: false }
+            );
+            
+          } catch (error) {
+            console.error('Ошибка генерации кода:', error);
+            showPopup(
+              `<div style="text-align:center">
+                <div style="color:#ff6b6b;font-weight:900;font-size:18px;margin-bottom:12px">Ошибка</div>
+                <p class="small-muted">Не удалось сгенерировать код. Попробуйте снова.</p>
+              </div>`, 
+              [{text: 'OK', cls:'btn primary', cb: hidePopup}]
+            );
+          }
+        });
+        
+        item.addEventListener('mouseenter', () => {
+          if (!item.style.background.includes('0.05')) {
+            item.style.background = 'rgba(255,255,255,0.02)';
+            item.style.borderColor = 'rgba(255,255,255,0.08)';
+          }
+        });
+        
+        item.addEventListener('mouseleave', () => {
+          if (!item.style.background.includes('0.05')) {
+            item.style.background = '';
+            item.style.borderColor = '';
+          }
+        });
+      });
+    }, 50);
+  }
+  
+  // ============ HISTORY VIEW ============
+  
+  async function openHistory() {
+    try {
+      const historyData = await loadHistory();
+      
+      const codesRows = (historyData.codes || []).map(h => `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+          <td style="padding:12px 0;color:var(--muted);font-size:13px;width:140px">
+            ${new Date(h.created_at).toLocaleString('ru-RU', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            })}
+          </td>
+          <td style="padding:12px 0;font-weight:900;font-family:'Courier New',monospace">
+            ${h.code}
+          </td>
+          <td style="padding:12px 0;color:${h.is_used ? '#ff6b6b' : '#51cf66'};font-weight:700">
+            ${h.is_used ? 'Использован' : 'Активен'}
+          </td>
+          <td style="padding:12px 0;color:var(--muted);font-size:13px">
+            ${h.partner_name || '—'}
+          </td>
+        </tr>
+      `).join('') || 
+        `<tr>
+          <td colspan="4" style="padding:24px;text-align:center;color:var(--muted)">
+            Кодов пока нет
+          </td>
+        </tr>`;
+      
+      const paymentsRows = (historyData.payments || []).map(p => `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+          <td style="padding:12px 0;color:var(--muted);font-size:13px;width:140px">
+            ${new Date(p.created_at).toLocaleString('ru-RU', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            })}
+          </td>
+          <td style="padding:12px 0;font-weight:700">
+            ${p.cups_added} чашек
+          </td>
+          <td style="padding:12px 0;font-weight:900;color:var(--fg)">
+            ${p.amount} ₽
+          </td>
+        </tr>
+      `).join('') || 
+        `<tr>
+          <td colspan="3" style="padding:24px;text-align:center;color:var(--muted)">
+            Платежей пока нет
+          </td>
+        </tr>`;
+      
+      const html = `<div style="font-weight:900;font-size:20px">История</div>
+        <div class="small-muted" style="margin-top:12px">
+          Ваши коды и платежи
+        </div>
+        
+        <div style="margin-top:24px">
+          <div style="font-weight:900;font-size:16px;margin-bottom:16px;padding-bottom:8px;
+                     border-bottom:1px solid rgba(255,255,255,0.08)">
+            Коды
+          </div>
+          <div style="max-height:200px;overflow-y:auto">
+            <table style="width:100%;font-size:14px">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Время</th>
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Код</th>
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Статус</th>
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Партнер</th>
+                </tr>
+              </thead>
+              <tbody>${codesRows}</tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div style="margin-top:32px">
+          <div style="font-weight:900;font-size:16px;margin-bottom:16px;padding-bottom:8px;
+                     border-bottom:1px solid rgba(255,255,255,0.08)">
+            Платежи
+          </div>
+          <div style="max-height:160px;overflow-y:auto">
+            <table style="width:100%;font-size:14px">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Время</th>
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Количество</th>
+                  <th style="text-align:left;padding-bottom:12px;color:var(--muted);font-weight:600">Сумма</th>
+                </tr>
+              </thead>
+              <tbody>${paymentsRows}</tbody>
+            </table>
+          </div>
+        </div>`;
+      
+      showPopup(html, [{text: 'Закрыть', cls: 'btn primary', cb: hidePopup}]);
+    } catch (error) {
+      console.error('Ошибка загрузки истории:', error);
+      showPopup(
+        `<div style="text-align:center">
+          <div style="font-weight:900;font-size:18px;margin-bottom:12px">История</div>
+          <p class="small-muted">Функция временно недоступна</p>
+        </div>`,
+        [{text: 'OK', cls: 'btn primary', cb: hidePopup}]
+      );
+    }
+  }
+  
+  // ============ POPUP SYSTEM ============
+  
+  function showPopup(html, actions = [], options = {}) {
+    try {
+      popupContent.innerHTML = html;
+      popupActions.innerHTML = '';
+      
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = a.cls || 'btn';
+        btn.textContent = a.text;
+        btn.style.transition = 'all 0.3s cubic-bezier(.22,1.0,.36,1.0)';
+        
+        btn.onclick = () => {
+          haptic('tap');
+          try {
+            (a.cb || (() => {}))();
+          } catch(e) {
+            console.error(e);
+          }
+        };
+        
+        popupActions.appendChild(btn);
+      });
+      
+      const disableClose = options.disableClose === true;
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden', 'false');
+      
+      if (disableClose) {
+        overlay.dataset.noclose = 'true';
+        popupClose.style.display = 'none';
+      } else {
+        overlay.dataset.noclose = 'false';
+        popupClose.style.display = '';
+      }
+      
+      popup.style.transform = 'translateY(20px) scale(0.98)';
+      popup.style.opacity = '0';
+      
+      setTimeout(() => {
+        popup.style.transition = 'all 0.5s cubic-bezier(.22,1.0,.36,1.0)';
+        popup.style.transform = 'translateY(0) scale(1)';
+        popup.style.opacity = '1';
+      }, 10);
+      
+      const firstBtn = popupActions.querySelector('button');
+      if (firstBtn) {
+        setTimeout(() => firstBtn.focus(), 100);
+      }
+    } catch(e) {
+      console.error('Popup error:', e);
+    }
+  }
+  
+  function hidePopup() {
+    try {
+      popup.style.transform = 'translateY(20px) scale(0.98)';
+      popup.style.opacity = '0';
+      
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.dataset.noclose = 'false';
+        popupClose.style.display = '';
+        
+        popup.style.transition = 'none';
+        popup.style.transform = '';
+        popup.style.opacity = '';
+      }, 300);
+    } catch(e) {
+      console.error('Hide popup error:', e);
+    }
+  }
+  
+  // ============ EVENT LISTENERS ============
+  
+  async function initApp() {
+    createBeans();
+    
+    // Initialize Telegram WebApp
+    // Проверяем наличие Telegram WebApp API
+    if (window.Telegram && Telegram.WebApp) {
+      tg = Telegram.WebApp;
+      tg.ready();
+      tg.expand();
+      console.log('✅ Telegram WebApp инициализирован');
+      
+      // Логируем данные пользователя для отладки
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        console.log('👤 Данные пользователя Telegram:', {
+          id: tg.initDataUnsafe.user.id,
+          first_name: tg.initDataUnsafe.user.first_name,
+          username: tg.initDataUnsafe.user.username
+        });
+      }
+    } else {
+      console.warn('⚠️ Telegram WebApp не обнаружен - приложение работает в тестовом режиме');
+    }
+    
+    // Авторизуемся и загружаем данные пользователя ПЕРЕД показом splash
+    // При первом входе создается аккаунт, при следующих - загружаются сохраненные данные
+    await authenticateWithTelegram();
+    
+    // Показываем splash после авторизации
+    showSplashThenHide();
+    
+    // ============ EVENT LISTENERS ============
+    
+    // Обработчики для всех кнопок покупки
+    const buyButtons = document.querySelectorAll('.buy-btn[data-plan]');
+    buyButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        haptic('strong');
+        const plan = e.currentTarget.dataset.plan;
+        handlePlanPurchase(plan);
+      });
+    });
+    
+    // Кнопка докупить чашки
+    const addCupsBtn = document.getElementById('addCupsBtn');
+    if (addCupsBtn) {
+      addCupsBtn.addEventListener('click', () => {
+        haptic('tap');
+        openAddCupsDialog();
+      });
+    }
+    
+    // Старая кнопка для обратной совместимости
+    if (buyBtn) {
+      buyBtn.addEventListener('click', () => {
+        haptic('strong');
+        handlePlanPurchase('month');
+      });
+    }
+    
+    if (openCodeBtn) {
+      openCodeBtn.addEventListener('click', () => {
+        haptic('confirm');
+        showCodeAndUse();
+      });
+    }
+    
+    if (returnPurchaseBtn) {
+      returnPurchaseBtn.addEventListener('click', () => {
+        haptic('tap');
+        prePurchaseArea.style.display = 'flex';
+        postPurchaseArea.style.display = 'none';
+        usedArea.style.display = 'none';
+        
+        prePurchaseArea.style.opacity = '0';
+        prePurchaseArea.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          prePurchaseArea.style.transition = 'all 0.4s cubic-bezier(.22,1.0,.36,1.0)';
+          prePurchaseArea.style.opacity = '1';
+          prePurchaseArea.style.transform = 'translateY(0)';
+        }, 10);
+        
+        setTimeout(() => {
+          if (buyBtn) buyBtn.focus();
+        }, 400);
+      });
+    }
+    
+    if (buyAgainBtn) {
+      buyAgainBtn.addEventListener('click', () => {
+        haptic('tap');
+        prePurchaseArea.style.display = 'flex';
+        postPurchaseArea.style.display = 'none';
+        usedArea.style.display = 'none';
+        
+        prePurchaseArea.style.opacity = '0';
+        prePurchaseArea.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          prePurchaseArea.style.transition = 'all 0.4s cubic-bezier(.22,1.0,.36,1.0)';
+          prePurchaseArea.style.opacity = '1';
+          prePurchaseArea.style.transform = 'translateY(0)';
+        }, 10);
+        
+        setTimeout(() => {
+          if (buyBtn) buyBtn.focus();
+        }, 400);
+      });
+    }
+    
+    if (historyBtn) {
+      historyBtn.addEventListener('click', () => {
+        haptic('tap');
+        openHistory();
+      });
+    }
+    
+    if (partnersBtn) {
+      partnersBtn.addEventListener('click', () => {
+        haptic('tap');
+        const open = partnersList.classList.toggle('open');
+        partnersBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+        partnersList.setAttribute('aria-hidden', open ? 'false' : 'true');
+      });
+    }
+    
+    if (partnersPanel) {
+      partnersPanel.addEventListener('click', (e) => {
+        const item = e.target.closest('.partner-item');
+        if (!item) return;
+        haptic('tap');
+        const name = item.dataset.name;
+        
+        showPopup(
+          `<div style="font-weight:900;font-size:20px">${name}</div>
+          <div class="small-muted" style="margin-top:12px">
+            ${item.querySelector('small').textContent}
+          </div>
+          <div style="margin-top:16px;padding:12px;background:rgba(255,255,255,0.02);
+                     border-radius:12px;border:1px solid rgba(255,255,255,0.05);">
+            <div style="color:var(--fg);font-weight:600">Адрес:</div>
+            <div style="margin-top:4px;color:var(--muted)">
+              ${item.querySelector('div[style*="font-size:12px"]').textContent}
+            </div>
+          </div>`, 
+          [{text:'Ок', cls:'btn primary', cb: hidePopup}]
+        );
+      });
+    }
+    
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#partnersBtn') && !e.target.closest('#partnersList')) {
+        partnersList.classList.remove('open');
+        partnersList.setAttribute('aria-hidden', 'true');
+        partnersBtn.setAttribute('aria-pressed', 'false');
+      }
+    });
+    
+    if (popupClose) {
+      popupClose.addEventListener('click', () => {
+        haptic('tap');
+        hidePopup();
+      });
+    }
+    
+    if (overlay) {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay && overlay.dataset.noclose !== 'true') {
+          haptic('tap');
+          hidePopup();
+        }
+      });
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('show')) {
+        if (overlay.dataset.noclose !== 'true') {
+          hidePopup();
+        }
+      }
+      if (e.key === 'Escape' && partnersList.classList.contains('open')) {
+        partnersList.classList.remove('open');
+        partnersList.setAttribute('aria-hidden', 'true');
+        partnersBtn.setAttribute('aria-pressed', 'false');
+      }
+    });
+    
+    console.log('✅ CoffeePass полностью инициализирован');
+    console.log(`🌐 API: ${API_BASE_URL}`);
+    console.log(`👤 Пользователь: ${user ? user.first_name : 'не авторизован'}`);
+  }
+  
+  setTimeout(() => {
+    initApp();
+  }, 100);
+  
+})();
+</script>
+
+</body>
+</html>
